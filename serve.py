@@ -1,13 +1,13 @@
 from hmac import compare_digest
 from pathlib import Path
 
-from flask import Flask, Response, request, send_file
+from flask import Flask, Response, request
 
-HERE = Path(__file__).parent
-password_file = HERE / "PASSWORD.txt"
+password_file = Path(__file__).with_name("PASSWORD.txt")
 PASSWORD = password_file.read_text("utf-8-sig").strip() if password_file.exists() else ""
 
-app = Flask(__name__, static_folder=None)
+app = Flask(__name__, static_folder="public", static_url_path="")
+
 
 @app.before_request
 def check_password():
@@ -18,13 +18,16 @@ def check_password():
         return None
     return Response("Password required", 401, {"WWW-Authenticate": 'Basic realm="Quick S-24", charset="UTF-8"'})
 
+
 @app.get("/")
 def setup():
-    return send_file(HERE / "setup.html", max_age=0)
+    return app.send_static_file("index.html")
+
 
 @app.get("/test")
 def sizes():
-    return send_file(HERE / "test" / "sizes.html", max_age=0)
+    return app.send_static_file("test.html")
+
 
 if __name__ == "__main__":
     print("Password:", "on" if PASSWORD else "off")

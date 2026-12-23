@@ -2,7 +2,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const { spawn } = require('child_process');
 const { pathToFileURL } = require('url');
 const http = require('http');
-const file = path.join(__dirname, '..', 'setup.html');
+const file = path.join(__dirname, '..', 'public', 'index.html');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const run = async (name, url) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's24-'));

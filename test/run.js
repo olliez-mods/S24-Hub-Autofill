@@ -1,7 +1,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { spawn } = require('child_process');
 const shots = process.argv[2];
-const setup = fs.readFileSync(path.join(__dirname, '..', 'setup.html'));
+const setup = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'));
 let link, signedOut = false, template = '';
 const now = new Date();
 const month = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
