@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>Quick S-24 setup</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; }
+  body { font: 16px/1.5 sans-serif; max-width: 520px; margin: 0 auto; padding: 24px 14px; color: #eee; background: #111; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .sub { margin: 4px 0 18px; color: #aaa; }
+  .card { margin: 0 0 14px; padding: 16px; background: #222; border: 1px solid #666; border-radius: 12px; box-shadow: 0 0 14px #000; }
+  #me { width: 100%; font: inherit; padding: 10px 12px; margin: 4px 0 10px; color: #eee; background: #111; border: 1px solid #666; border-radius: 6px; }
+  .check { display: flex; gap: 10px; align-items: center; }
+  #auto { width: 20px; height: 20px; margin: 0; accent-color: #369; }
+  .hint { margin: 10px 0 0; color: #aaa; font-size: 14px; }
+  button, #drag { font: inherit; color: #eee; background: #369; border: 1px solid #666; border-radius: 6px; padding: 12px; cursor: pointer; }
+  button { width: 100%; }
+  button:disabled, #drag:not([href]) { opacity: .4; cursor: default; }
+  #drag { display: inline-block; padding: 10px 28px; text-decoration: none; cursor: grab; }
+  #desktop { display: none; }
+  ol { margin: 12px 0 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  #info, #note, #dragnote { color: #fc6; }
+  #info:not(:empty) { margin: 0 0 14px; }
+  #note { min-height: 1.5em; margin-top: 8px; }
+  #dragnote { margin-left: 10px; }
+  #note.ok { color: #eee; }
+  summary { color: #aaa; font-size: 14px; cursor: pointer; }
+  #out { width: 100%; height: 80px; margin-top: 8px; font: 12px monospace; color: #aaa; background: #111; border: 1px solid #666; border-radius: 6px; }
+  @media (hover: hover) and (pointer: fine) { #desktop { display: block; } }
+</style>
+<h1>Quick S-24</h1>
+<p class="sub">Make your own bookmark for filling out the S-24 on JW Hub.</p>
+
+<div class="card">
+  <label for="me">Your name</label>
+  <input id="me" autocomplete="name" placeholder="Alex Example">
+  <label class="check"><input type="checkbox" id="auto" checked> Fill me in as "Completed by"</label>
+  <p class="hint">Other names are remembered on each device as you use them.</p>
+</div>
+
+<div id="info" role="status"></div>
+
+<div class="card" id="desktop">
+  <h2>On this computer</h2>
+  <a id="drag">s24</a> <span id="dragnote" role="status"></span>
+  <ol>
+    <li>Press Ctrl+Shift+B if your bookmarks bar is hidden.</li>
+    <li>Drag the blue button onto it.</li>
+    <li>Open JW Hub and click <b>s24</b>.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>On a phone</h2>
+  <button id="copy">Copy s24</button>
+  <div id="note" role="status"></div>
+  <ol>
+    <li>Bookmark any page in Chrome, then edit that bookmark.</li>
+    <li>Name it <b>s24</b>, clear the URL completely, and paste.</li>
+    <li>Open JW Hub, type <b>s24</b> in the address bar, and tap the bookmark.</li>
+  </ol>
+</div>
+
+<p class="hint">Nothing here is sent anywhere. To change your name or get a new version, come back and replace the bookmark.</p>
+<details id="code">
+  <summary>Bookmark code <span id="size"></span></summary>
+  <textarea id="out" readonly aria-label="Bookmark code"></textarea>
+</details>
+<script>
+const CODE = "(async()=>{const $N='toLowerCase',$M='onclick',$L='replaceChildren',$='textContent',_='value';let W=window,D=document;const A=(t,p)=>Object.assign(D.createElement(t),p),K=ms=>new Promise(r=>setTimeout(r,ms)),q=(s,r=D)=>r.querySelector(s),C=(s,r=D)=>[...r.querySelectorAll(s)],L=async(f,n=99)=>{for(;n--;await K(200)){const v=f();if(v)return v}},Q=localStorage,$k='/field-accounting/en',$l='/transactions/s24-collected-contributions/add',V=()=>W.location.pathname.match(/^.field-accounting.+?congregation/);if(location.hostname!='hub.jw.org')return alert('Open JW Hub first');if(!V()){q('#s24f')?.remove();const $m=A('iframe',{id:'s24f',style:'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#222',src:$k});D.body.append($m);W=$m.contentWindow;if(!await L(()=>{try{return V()&&q('main',W.document)}catch{}},60))return location.href=$k;D=W.document}const $C=V();q('s-24')?.remove();const k=A('s-24');k.innerHTML=`\u003cstyle>s-24{position:fixed;inset:auto 0 0;z-index:9999;max-width:500px;max-height:92vh;overflow:auto;margin:auto;padding:12px;background:#222;border:1px solid #666;border-radius:12px 12px 0 0;box-shadow:0 0 14px #000;color-scheme:dark;*{box-sizing:border-box;margin:0;color:#eee;font:16px sans-serif}nav,li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:4px 0}label{flex:1}input,button{padding:9px 12px;border:1px solid #666;border-radius:6px;background:#444}input{width:100%;margin:4px 0 8px;background:#111}div button{flex:1}.m{width:100%;padding:12px;margin:6px 0;background:#369}:disabled{opacity:.4}canvas{width:100%}p{padding:8px 0}li *{color:inherit}}\u003c/style>\u003csection>\u003cnav>\u003cbutton>Close\u003c/button>\u003ci>Quick S-24\u003c/i>\u003cbutton>Names\u003c/button>\u003c/nav>\u003cp>\u003c/p>\u003cdiv>\u003cnav>\u003clabel>Worldwide Work\u003cinput inputmode=decimal>\u003c/label>\u003clabel>Congregation\u003cinput inputmode=decimal>\u003c/label>\u003c/nav>\u003cp>\u003cb>\u003c/b>\u003c/p>Date\u003cinput>Completed by\u003cinput list=s24n>Verified by\u003cinput list=s24n>\u003cdatalist id=s24n>\u003c/datalist>\u003cbutton class=m disabled>Generate S-24\u003c/button>\u003c/div>\u003cdiv hidden>\u003ccanvas width=1400 height=830>\u003c/canvas>\u003cbutton class=m>Fill the hub form\u003c/button>\u003cnav>\u003cbutton>Download\u003c/button>\u003cbutton>Edit\u003c/button>\u003c/nav>\u003c/div>\u003c/section>\u003csection hidden style=min-height:60vh>\u003cnav>\u003ci>Names on this device\u003c/i>\u003cbutton>Done\u003c/button>\u003c/nav>\u003cnav>\u003cinput placeholder='Add a name'>\u003cbutton>Add\u003c/button>\u003c/nav>\u003cul style=padding:0>\u003c/ul>\u003c/section>`;D.body.append(k);const[$g,$h,B,u,J,U]=C('input',k),[$H,$I,$z,$i,$A,$J,$K]=C('button',k),[$B,$j]=C('div',k),$D=C('section',k),E=(t,N)=>Object.assign(q('p',k),{[$]:t,style:N?'color:#fc6':''}),X=(t,e,s)=>{const F=A('li',{style:s||''});F.append(t,e);return F},$n=d=>d.toLocaleString('en',{month:'long',year:'numeric'});$H[$M]=()=>k.remove();const $o=__ME__,o=i=>i[_].replace(/,/g,' ').trim(),$E=()=>(Q.s24n||'').split(',').filter(n=>n),$F=()=>[$o,...$E()].filter(n=>n),Y=l=>{if(l)Q.s24n=l.sort().join();q('datalist',k)[$L](...$F().map(n=>new Option(n,n)));q('ul',k)[$L](...$E().map(n=>X(n,A('button',{[$]:'Delete',[$M]:()=>Y($E().filter(m=>m!=n))}))))},$p=n=>{if(n&&!$F().some(m=>m[$N]()==n[$N]()))Y([...$E(),n])};Y();$I[$M]=$K[$M]=()=>$D.map(p=>p.hidden=!p.hidden);U.onchange=()=>{U[_].split(',').map(n=>$p(n.trim()));U[_]=''};u[_]=__AUTO__?$o:Q.s24b||'';const Z=d=>d.toLocaleDateString('en',{dateStyle:'short'}),R=()=>o(B)&&new Date(B[_]),$a=d=>d&&d.toLocaleDateString('sv');B[_]=Z(new Date());const $b=()=>q('main input[type=file]');if(!W.location.pathname.endsWith($l)){const M=$n(new Date()),$q=p=>{W.history.pushState(null,'',p);W.dispatchEvent(new W.PopStateEvent('popstate'))};E('Opening '+M);$q($C+'/sheets');const $c=await L(()=>C('main a').find(a=>a[$].trim()==M));if($c)$q($c.pathname+$l);if(!$c||!await L($b))return E('Could not open '+M,1)}const G=i=>{const v=i[_].replace(/[$\\s]|,(?=\\d{3})/g,'');return/^(\\d+\\.?|\\d*\\.\\d\\d?)$/.test(v)?Math.round(v*100):NaN},z=c=>c?(c/100).toFixed(2):'0',S=()=>{const $d=G($g)+G($h),$r=o(u)[$N](),N=!($d>=0)?'Enter both amounts, 0 if none':!B[_]||R()&&!q('main').innerText.includes($n(R()))?'Enter a date in this month':(!u[_]||!J[_]||$r&&$r==o(J)[$N]())&&'Enter two different names';q('b',k)[$]='Total: '+($d>=0?z($d):'');$z.disabled=N;E(N||'Ready',N)};$B.oninput=S;S();let f;const $s=p=>{$B.hidden=p;$j.hidden=!p};$J[$M]=()=>{$s(!1);S()};$z[$M]=async()=>{const a=G($g),b=G($h),d=R();D.activeElement.blur();Q.s24b=o(u);[u,J].map(i=>$p(o(i)));const H=q('canvas',k),c=H.getContext('2d');c.fillStyle='white';c.fillRect(0,0,1400,830);c.fillStyle='black';const $t=(x,y,w,f,t)=>{c.font=f;c.fillText(t,x,y,w)},I=(x,y,w,h=0)=>c.strokeRect(x,y,w,h);'402,97,596,B48,TRANSACTION RECORD|82,159,232,B40,Select type:|956,159,104,B40,Date:|836,577,150,B40,TOTAL:|183,205,230,40,Contribution|183,250,302,40,Cashbox Deposit|635,205,159,40,Payment|635,250,255,40,Cash Advance|131,325,587,40,Contributions\\u2014Worldwide Work|131,375,829,40,Contributions\\u2014Local Congregation Expenses|301,680,163,24,(Completed by)|951,680,132,24,(Verified by)|82,763,175,30,S-24-E  5/21|135,206,40,B34,\\u2713'.split('|').map(s=>{const[x,y,w,f,t]=s.split(',');$t(x,y,w,f.replace('B','bold ')+'px serif',t)});[134,586].map(x=>[180,225].map(y=>I(x,y,25,25)));[323,373,423,474,524,575].map((y,i)=>{I(1057,y,210);if(i>1&&i\u003c5)I(135,y,850)});I(1073,158,243);I(84,654,598);I(718,654,598);[[1090,150,d&&Z(d)],[1066,317,z(a)],[1066,367,z(b)],[1066,568,z(a+b)],[94,644,o(u)],[728,644,o(J)]].map(([x,y,t])=>$t(x,y,x>999?200:580,'34px Arial',t));f=new W.File([await new Promise(r=>H.toBlob(r))],'S-24'+(d&&'_'+$a(d))+'.png',{type:'image/png'});$i.disabled=!1;$s(!0);E('Check the S-24')};$A[$M]=()=>{A('a',{href:URL.createObjectURL(f),download:f.name}).click()};const T=(i,t)=>i.dispatchEvent(new W.Event(t,{bubbles:!0}));$i[$M]=async()=>{const i=$b(),$u=new W.DataTransfer(),$e=()=>q('[formcontrolname=verifierName]');$i.disabled=!0;$u.items.add(f);i.files=$u.files;T(i,'change');E('Waiting for the hub...');await K(1500);(await L(()=>C('main button').find(b=>b[$].trim()=='Next'&&!b.disabled)))?.click();if(!await L($e,300))return E('Stuck. Check the page',1);await K(1000);const O=$e().closest('form'),a=G($g),b=G($h),$v=q('[type=checkbox]',O),$w=r=>q('input',C('[formgroupname=contributions] li',O).find(l=>r.test(l[$]))||A('i'));if($v?.checked==!!(a+b)){$v.click();await K(300)}const P=q('app-transaction-date-field input',O),$x=P&&P.type!='date',$y=[['Date',P,$a(R())||null,o(B)],['Worldwide Work',$w(/worldwide/i),a?z(a):'',z(a)],['Congregation',$w(/^(?!.*worldwide).*congregation/is),b?z(b):'',z(b)],['Verified by',$e(),o(J)||null,o(J)]],$f=([,i,v])=>i==P&&$x?v&&$a(new Date(i[_]))==v:i?i[_]==v||v!=null&&i[_].replace(/[$,]/g,'')==+v:v=='';$y.map(j=>{const[,i,v]=j;if(!i||v==null||i==P&&$x||$f(j))return;i[_]=v;T(i,'input');T(i,'change');T(i,'blur')});await K(800);const $G=$y.map(j=>X(j[0]+':',A('b',{[$]:$f(j)?j[3]:j[3]+' (check this)'}),$f(j)?'':'color:#fc6'));$G.splice(3,0,X('Total:',A('b',{[$]:z(a+b)})));$j[$L](...$G);E('Check it, then press Save on the hub.');$j.after(q('p',k))}})();";
+const $ = id => document.getElementById(id);
+const me = $('me'), auto = $('auto'), out = $('out'), note = $('note'), drag = $('drag'), copy = $('copy');
+const update = () => {
+  const name = me.value.replace(/[\s,]+/g, ' ').trim();
+  const ready = name || !auto.checked;
+  out.value = !ready ? '' : 'javascript:' + CODE.replace('__ME__', () => JSON.stringify(name)).replace('__AUTO__', auto.checked ? '1' : '0').replace(/[%#\n]|[^\x00-\x7f]+/g, encodeURIComponent);
+  copy.disabled = !ready;
+  if (ready) drag.href = out.value; else drag.removeAttribute('href');
+  $('info').textContent = ready ? '' : 'Enter your name first.';
+  $('size').textContent = ready ? `(${(out.value.length / 1000).toFixed(1)} KB)` : '';
+  note.textContent = $('dragnote').textContent = '';
+  try { localStorage.setItem('s24me', JSON.stringify([me.value, auto.checked])); } catch {}
+};
+drag.addEventListener('click', e => {
+  e.preventDefault();
+  $('dragnote').textContent = "Drag it, don't click it";
+});
+copy.addEventListener('click', async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(out.value); ok = true; } catch {
+    $('code').open = true;
+    out.focus();
+    out.select();
+    ok = document.execCommand('copy');
+  }
+  note.className = ok ? 'ok' : '';
+  note.textContent = ok ? 'Copied. Now paste it into the bookmark.' : 'Copy failed. Copy it from the box at the bottom.';
+});
+try { [me.value, auto.checked] = JSON.parse(localStorage.getItem('s24me')) || ['', true]; } catch {}
+me.addEventListener('input', update);
+auto.addEventListener('change', update);
+update();
+</script>
+</html>

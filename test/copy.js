@@ -1,0 +1,37 @@
+const fs = require('fs'), path = require('path'), os = require('os');
+const { spawn } = require('child_process');
+const { pathToFileURL } = require('url');
+const http = require('http');
+const file = path.join(__dirname, '..', 'setup.html');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const run = async (name, url) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's24-'));
+  const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, 'about:blank']);
+  const port = await new Promise(r => { let b = ''; chrome.stderr.on('data', d => { b += d; const m = b.match(/ws:\/\/127\.0\.0\.1:(\d+)/); if (m) r(m[1]); }); });
+  const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page');
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise(r => ws.onopen = r);
+  let id = 0; const pend = {};
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) pend[d.id](d.result || d.error); };
+  const cmd = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  const ev = async expression => (await cmd('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 400, height: 850, deviceScaleFactor: 1, mobile: true });
+  await cmd('Page.navigate', { url }); await sleep(800);
+  await ev("me.value='Alex Example';me.dispatchEvent(new Event('input'))");
+  const p = JSON.parse(await ev("(()=>{const e=document.getElementById('copy');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2})})()"));
+  for (const type of ['mousePressed', 'mouseReleased']) await cmd('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
+  await sleep(500);
+  const msg = await ev("document.getElementById('note').textContent");
+  await ev("window.want=out.value;me.value='';me.focus()");
+  await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 2, commands: ['paste'] });
+  await sleep(300);
+  console.log(name, '| secure:', await ev('isSecureContext'), '|', msg, '| pasted text matches:', await ev("me.value.length>1000 && me.value===want"));
+  ws.close(); chrome.kill();
+};
+(async () => {
+  const server = http.createServer((q, r) => r.writeHead(200, { 'content-type': 'text/html' }).end(fs.readFileSync(file)));
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  await Promise.all([run('file', pathToFileURL(file).href), run('localhost', `http://localhost:${port}/`)]);
+  server.close(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

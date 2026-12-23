@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Bookmark size test</title>
+<style>
+  body { font: 17px/1.45 sans-serif; max-width: 540px; margin: 0 auto; padding: 16px; color: #111; background: #fff; }
+  button { width: 100%; padding: 14px; margin: 6px 0; border: 0; border-radius: 8px; background: #2f5fa7; color: #fff; font: bold 17px sans-serif; }
+  #done { font-weight: bold; min-height: 1.5em; }
+  textarea { width: 100%; height: 40px; }
+</style>
+<h1>Bookmark size test</h1>
+<p>Copy one, paste it over the URL of a bookmark named <b>s24test</b>, then run it on the hub. A green bar at the top means that size works.</p>
+<div id="list"></div>
+<div id="done" role="status"></div>
+<textarea id="out" readonly aria-label="Test code"></textarea>
+<script>
+const out = document.getElementById('out'), done = document.getElementById('done');
+const make = kb => {
+  const head = `javascript:void((()=>{const%20p='`;
+  const tail = `';const%20d=document.createElement('div');d.textContent='${kb}%20KB%20works%20('+p.length+')';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;padding:20px;background:green;color:white;font:20px%20sans-serif';document.body.append(d)})())`;
+  return head + 'x'.repeat(kb * 1000 - head.length - tail.length) + tail;
+};
+for (const kb of [4, 5, 6, 7, 8, 9]) {
+  const b = document.createElement('button');
+  b.textContent = `Copy ${kb} KB test`;
+  b.onclick = async () => {
+    out.value = make(kb);
+    let ok = false;
+    try { await navigator.clipboard.writeText(out.value); ok = true; } catch { out.select(); ok = document.execCommand('copy'); }
+    done.textContent = ok ? `Copied the ${kb} KB test.` : 'Copy failed.';
+  };
+  document.getElementById('list').append(b);
+}
+</script>
+</html>

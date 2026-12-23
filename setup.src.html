@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>Quick S-24 setup</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; }
+  body { font: 16px/1.5 sans-serif; max-width: 520px; margin: 0 auto; padding: 24px 14px; color: #eee; background: #111; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .sub { margin: 4px 0 18px; color: #aaa; }
+  .card { margin: 0 0 14px; padding: 16px; background: #222; border: 1px solid #666; border-radius: 12px; box-shadow: 0 0 14px #000; }
+  #me { width: 100%; font: inherit; padding: 10px 12px; margin: 4px 0 10px; color: #eee; background: #111; border: 1px solid #666; border-radius: 6px; }
+  .check { display: flex; gap: 10px; align-items: center; }
+  #auto { width: 20px; height: 20px; margin: 0; accent-color: #369; }
+  .hint { margin: 10px 0 0; color: #aaa; font-size: 14px; }
+  button, #drag { font: inherit; color: #eee; background: #369; border: 1px solid #666; border-radius: 6px; padding: 12px; cursor: pointer; }
+  button { width: 100%; }
+  button:disabled, #drag:not([href]) { opacity: .4; cursor: default; }
+  #drag { display: inline-block; padding: 10px 28px; text-decoration: none; cursor: grab; }
+  #desktop { display: none; }
+  ol { margin: 12px 0 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  #info, #note, #dragnote { color: #fc6; }
+  #info:not(:empty) { margin: 0 0 14px; }
+  #note { min-height: 1.5em; margin-top: 8px; }
+  #dragnote { margin-left: 10px; }
+  #note.ok { color: #eee; }
+  summary { color: #aaa; font-size: 14px; cursor: pointer; }
+  #out { width: 100%; height: 80px; margin-top: 8px; font: 12px monospace; color: #aaa; background: #111; border: 1px solid #666; border-radius: 6px; }
+  @media (hover: hover) and (pointer: fine) { #desktop { display: block; } }
+</style>
+<h1>Quick S-24</h1>
+<p class="sub">Make your own bookmark for filling out the S-24 on JW Hub.</p>
+
+<div class="card">
+  <label for="me">Your name</label>
+  <input id="me" autocomplete="name" placeholder="Alex Example">
+  <label class="check"><input type="checkbox" id="auto" checked> Fill me in as "Completed by"</label>
+  <p class="hint">Other names are remembered on each device as you use them.</p>
+</div>
+
+<div id="info" role="status"></div>
+
+<div class="card" id="desktop">
+  <h2>On this computer</h2>
+  <a id="drag">s24</a> <span id="dragnote" role="status"></span>
+  <ol>
+    <li>Press Ctrl+Shift+B if your bookmarks bar is hidden.</li>
+    <li>Drag the blue button onto it.</li>
+    <li>Open JW Hub and click <b>s24</b>.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>On a phone</h2>
+  <button id="copy">Copy s24</button>
+  <div id="note" role="status"></div>
+  <ol>
+    <li>Bookmark any page in Chrome, then edit that bookmark.</li>
+    <li>Name it <b>s24</b>, clear the URL completely, and paste.</li>
+    <li>Open JW Hub, type <b>s24</b> in the address bar, and tap the bookmark.</li>
+  </ol>
+</div>
+
+<p class="hint">Nothing here is sent anywhere. To change your name or get a new version, come back and replace the bookmark.</p>
+<details id="code">
+  <summary>Bookmark code <span id="size"></span></summary>
+  <textarea id="out" readonly aria-label="Bookmark code"></textarea>
+</details>
+<script>
+const CODE = __CODE__;
+const $ = id => document.getElementById(id);
+const me = $('me'), auto = $('auto'), out = $('out'), note = $('note'), drag = $('drag'), copy = $('copy');
+const update = () => {
+  const name = me.value.replace(/[\s,]+/g, ' ').trim();
+  const ready = name || !auto.checked;
+  out.value = !ready ? '' : 'javascript:' + CODE.replace('__ME__', () => JSON.stringify(name)).replace('__AUTO__', auto.checked ? '1' : '0').replace(/[%#\n]|[^\x00-\x7f]+/g, encodeURIComponent);
+  copy.disabled = !ready;
+  if (ready) drag.href = out.value; else drag.removeAttribute('href');
+  $('info').textContent = ready ? '' : 'Enter your name first.';
+  $('size').textContent = ready ? `(${(out.value.length / 1000).toFixed(1)} KB)` : '';
+  note.textContent = $('dragnote').textContent = '';
+  try { localStorage.setItem('s24me', JSON.stringify([me.value, auto.checked])); } catch {}
+};
+drag.addEventListener('click', e => {
+  e.preventDefault();
+  $('dragnote').textContent = "Drag it, don't click it";
+});
+copy.addEventListener('click', async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(out.value); ok = true; } catch {
+    $('code').open = true;
+    out.focus();
+    out.select();
+    ok = document.execCommand('copy');
+  }
+  note.className = ok ? 'ok' : '';
+  note.textContent = ok ? 'Copied. Now paste it into the bookmark.' : 'Copy failed. Copy it from the box at the bottom.';
+});
+try { [me.value, auto.checked] = JSON.parse(localStorage.getItem('s24me')) || ['', true]; } catch {}
+me.addEventListener('input', update);
+auto.addEventListener('change', update);
+update();
+</script>
+</html>
