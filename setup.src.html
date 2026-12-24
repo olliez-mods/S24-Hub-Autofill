@@ -13,6 +13,8 @@
   .sub { margin: 4px 0 18px; color: #aaa; }
   .card { margin: 0 0 14px; padding: 16px; background: #222; border: 1px solid #666; border-radius: 12px; box-shadow: 0 0 14px #000; }
   #me { width: 100%; font: inherit; padding: 10px 12px; margin: 4px 0 10px; color: #eee; background: #111; border: 1px solid #666; border-radius: 6px; }
+  #left { margin: -6px 0 10px; }
+  #left.over { color: #fc6; }
   .check { display: flex; gap: 10px; align-items: center; }
   #auto { width: 20px; height: 20px; margin: 0; accent-color: #369; }
   .hint { margin: 10px 0 0; color: #aaa; font-size: 14px; }
@@ -38,6 +40,7 @@
 <div class="card">
   <label for="me">Your name</label>
   <input id="me" autocomplete="name" placeholder="Alex Example">
+  <p class="hint" id="left"></p>
   <label class="check"><input type="checkbox" id="auto" checked> Fill me in as "Completed by"</label>
   <p class="hint">Other names are remembered on each device as you use them.</p>
 </div>
@@ -65,7 +68,6 @@
   </ol>
 </div>
 
-<p class="hint">Start from the JW Hub home page. If you use s24 in Accounting, it opens the home page and you press it again.</p>
 <p class="hint">Nothing here is sent anywhere. To change your name or get a new version, come back and replace the bookmark.</p>
 <details id="code">
   <summary>Uncompressed code, just for reading <span id="size"></span></summary>
@@ -82,8 +84,10 @@ const update = () => {
   const name = me.value.replace(/[\s,]+/g, ' ').trim();
   const ready = name || !auto.checked;
   out.value = ready ? link(CODE, name) : '';
-  small = ready ? link(SMALL, name) : '';
-  const long = small.length > 5000;
+  small = link(SMALL, name);
+  const left = 5000 - small.length, long = left < 0, n = Math.abs(left);
+  $('left').textContent = `${n} letter${n === 1 ? '' : 's'} ${long ? 'too long' : 'left'}`;
+  $('left').className = long ? 'hint over' : 'hint';
   copy.disabled = !ready || long;
   if (ready && !long) drag.href = small; else drag.removeAttribute('href');
   $('info').textContent = !ready ? 'Enter your name first.' : long ? 'That name is too long to fit in the bookmark. Shorten it.' : '';

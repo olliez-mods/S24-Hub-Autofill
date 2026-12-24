@@ -1,5 +1,6 @@
 // Only handles the plain style used in s24.js: whole-line comments only, no nested templates, semicolons everywhere.
-const SHORT = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// This order compresses best
+const SHORT = 'lmagdqNbxnRpoWyfsvrIicMTDUjOEKetwAhBFYZPuVQSCHLXkGJz'.split('');
 const STRINGS = /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`[^`]*`)/;
 const outside = (src, f) => src.split(STRINGS).map((part, i) => i % 2 ? part : f(part)).join('');
 
