@@ -65,23 +65,29 @@
   </ol>
 </div>
 
+<p class="hint">Start from the JW Hub home page. If you use s24 in Accounting, it opens the home page and you press it again.</p>
 <p class="hint">Nothing here is sent anywhere. To change your name or get a new version, come back and replace the bookmark.</p>
 <details id="code">
-  <summary>Bookmark code <span id="size"></span></summary>
-  <textarea id="out" readonly aria-label="Bookmark code"></textarea>
+  <summary>Uncompressed code, just for reading <span id="size"></span></summary>
+  <textarea id="out" readonly aria-label="Uncompressed code"></textarea>
 </details>
 <script>
 const CODE = __CODE__;
+const SMALL = __SMALL__;
 const $ = id => document.getElementById(id);
 const me = $('me'), auto = $('auto'), out = $('out'), note = $('note'), drag = $('drag'), copy = $('copy');
+const link = (code, name) => 'javascript:' + code.replace('__ME__', () => JSON.stringify(name)).replace('__AUTO__', auto.checked ? '1' : '0').replace(/[%#\n]|[^\x00-\x7f]+/g, encodeURIComponent);
+let small = '';
 const update = () => {
   const name = me.value.replace(/[\s,]+/g, ' ').trim();
   const ready = name || !auto.checked;
-  out.value = !ready ? '' : 'javascript:' + CODE.replace('__ME__', () => JSON.stringify(name)).replace('__AUTO__', auto.checked ? '1' : '0').replace(/[%#\n]|[^\x00-\x7f]+/g, encodeURIComponent);
-  copy.disabled = !ready;
-  if (ready) drag.href = out.value; else drag.removeAttribute('href');
-  $('info').textContent = ready ? '' : 'Enter your name first.';
-  $('size').textContent = ready ? `(${(out.value.length / 1000).toFixed(1)} KB)` : '';
+  out.value = ready ? link(CODE, name) : '';
+  small = ready ? link(SMALL, name) : '';
+  const long = small.length > 5000;
+  copy.disabled = !ready || long;
+  if (ready && !long) drag.href = small; else drag.removeAttribute('href');
+  $('info').textContent = !ready ? 'Enter your name first.' : long ? 'That name is too long to fit in the bookmark. Shorten it.' : '';
+  $('size').textContent = ready ? `(${(out.value.length / 1000).toFixed(1)} KB, bookmark is ${(small.length / 1000).toFixed(1)} KB)` : '';
   note.textContent = $('dragnote').textContent = '';
   try { localStorage.setItem('s24me', JSON.stringify([me.value, auto.checked])); } catch {}
 };
@@ -91,14 +97,15 @@ drag.addEventListener('click', e => {
 });
 copy.addEventListener('click', async () => {
   let ok = false;
-  try { await navigator.clipboard.writeText(out.value); ok = true; } catch {
-    $('code').open = true;
-    out.focus();
-    out.select();
+  try { await navigator.clipboard.writeText(small); ok = true; } catch {
+    const box = document.body.appendChild(document.createElement('textarea'));
+    box.value = small;
+    box.select();
     ok = document.execCommand('copy');
+    box.remove();
   }
   note.className = ok ? 'ok' : '';
-  note.textContent = ok ? 'Copied. Now paste it into the bookmark.' : 'Copy failed. Copy it from the box at the bottom.';
+  note.textContent = ok ? 'Copied. Now paste it into the bookmark.' : 'Copy failed. Try again or use another browser.';
 });
 try { [me.value, auto.checked] = JSON.parse(localStorage.getItem('s24me')) || ['', true]; } catch {}
 me.addEventListener('input', update);

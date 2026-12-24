@@ -25,7 +25,9 @@ node build.js
 
 This writes `public/index.html`, so don't edit that file directly. If `s24.js` changed, everyone needs to replace their bookmark.
 
-Keep the bookmark small. Android Chrome worked at 6.9 KB and failed at 10 KB. `/test` has bookmarks from 4 to 9 KB for checking a phone's limit.
+The bookmark is compressed (deflate + base64) and unpacks itself when used, because Android cuts pasted bookmarks at 5,000 characters and Chrome sync has trouble above that too. The setup page shows the uncompressed code for reading, but Copy and drag always give the compressed one. It has to start from the hub home page, because Accounting blocks unpacked code.
+
+Keep the bookmark under 5,000 characters including the name; `build.js` prints its size. `/test` has bookmarks from 4 to 9 KB for checking a phone's limit.
 
 ## Test
 

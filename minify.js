@@ -18,7 +18,7 @@ const mergeConsts = src => {
   }));
 };
 
-module.exports = src => {
+module.exports = (src, shortProps = true) => {
   src = src.replace(/^\s*\/\/.*$/gm, '');
   const declared = new Set([...src.matchAll(/(?:const|,)\s+(\w{2,})(?= = )/g)].map(m => m[1]));
   for (const m of src.matchAll(/\[([\w, ]+)\](?= = )/g)) m[1].split(', ').filter(n => n.length > 1).forEach(n => declared.add(n));
@@ -34,7 +34,7 @@ module.exports = src => {
     i % 2 ? (part[0] === '`' ? part.replace(/\$\{([^}]*)\}/g, (_, e) => '${' + rename(e) + '}') : part) : squeeze(part)).join('').trim();
 
   const ids = ['_', '$', ...free.slice(declared.size)];
-  for (const p of ['value', 'textContent', 'toLocaleDateString', 'replaceChildren', 'onclick', 'disabled', 'toLowerCase', 'pathname']) {
+  if (shortProps) for (const p of ['value', 'textContent', 'toLocaleDateString', 'replaceChildren', 'onclick', 'disabled', 'toLowerCase', 'pathname']) {
     const id = ids[0], dots = new RegExp(`(?<!\\?)\\.${p}\\b`, 'g'), keys = new RegExp(`(?<=[{,])${p}(?=:)`, 'g');
     let saved = -(p.length + id.length + 10);
     outside(out, c => { saved += (c.match(dots) || []).length * (p.length - id.length - 1) + (c.match(keys) || []).length * (p.length - id.length - 2); return c; });

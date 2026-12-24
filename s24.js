@@ -18,7 +18,7 @@
   const base = where();
   q('s-24')?.remove();
   const box = make('s-24');
-  box.innerHTML = `<style>s-24{position:fixed;inset:auto 0 0;z-index:9999;max-width:500px;max-height:92vh;overflow:auto;margin:auto;padding:12px;background:#222;border:1px solid #666;border-radius:12px 12px 0 0;box-shadow:0 0 14px #000;color-scheme:dark;*{box-sizing:border-box;margin:0;color:#eee;font:16px sans-serif}nav,li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:4px 0}label{flex:1}input,button{padding:9px 12px;border:1px solid #666;border-radius:6px;background:#444}input{width:100%;margin:4px 0 8px;background:#111}div button{flex:1}.m{width:100%;padding:12px;margin:6px 0;background:#369}:disabled{opacity:.4}canvas{width:100%}p{padding:8px 0}li *{color:inherit}}</style><section><nav><button>Close</button><i>Quick S-24</i><button>Names</button></nav><p></p><div><nav><label>Worldwide Work<input inputmode=decimal></label><label>Congregation<input inputmode=decimal></label></nav><p><b></b></p>Date<input>Completed by<input list=s24n>Verified by<input list=s24n><datalist id=s24n></datalist><button class=m disabled>Generate S-24</button></div><div hidden><canvas width=1400 height=830></canvas><button class=m>Fill the hub form</button><nav><button>Download</button><button>Edit</button></nav></div></section><section hidden style=min-height:60vh><nav><i>Names on this device</i><button>Done</button></nav><nav><input placeholder='Add a name'><button>Add</button></nav><ul style=padding:0></ul></section>`;
+  box.innerHTML = `<style>s-24{position:fixed;inset:auto 0 0;z-index:9999;max-width:500px;max-height:92vh;overflow:auto;margin:auto;padding:12px;background:#222;border:1px solid #666;border-radius:12px;color-scheme:dark;color:#eee;*{box-sizing:border-box;margin:0;font:16px sans-serif}nav,li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:4px 0}label{flex:1}input,button{padding:12px;border:1px solid #666;border-radius:6px;background:#444}input{width:100%;margin:4px 0;background:#111}div button{flex:1}.m{width:100%;margin:4px 0;background:#369}:disabled{opacity:.4}canvas{width:100%}p{padding:8px 0}}</style><section><nav><button>Close</button><i>S-24</i><button>Names</button></nav><p></p><div><nav><label>Worldwide Work<input inputmode=decimal></label><label>Congregation<input inputmode=decimal></label></nav><p><b></b></p>Date<input>Completed by<input list=s24n>Verified by<input list=s24n><datalist id=s24n></datalist><button class=m disabled>Generate S-24</button></div><div hidden><canvas width=1400 height=830></canvas><button class=m>Fill the hub form</button><nav><button>Download</button><button>Edit</button></nav></div></section><section hidden><nav><i>Names</i><button>Done</button></nav><nav><input><button>Add</button></nav><ul></ul></section>`;
   D.body.append(box);
   const [ww, local, date, by, ver, add] = qa('input', box), [close, people, generate, fill, png, edit, done] = qa('button', box), [entry, preview] = qa('div', box), pages = qa('section', box);
   const say = (t, bad) => Object.assign(q('p', box), { textContent: t, style: bad ? 'color:#fc6' : '' });
@@ -87,9 +87,7 @@
     say('Check the S-24');
   };
 
-  png.onclick = () => {
-    make('a', { href: URL.createObjectURL(f), download: f.name }).click();
-  };
+  png.onclick = () => make('a', { href: URL.createObjectURL(f), download: f.name }).click();
 
   const fire = (i, t) => i.dispatchEvent(new W.Event(t, { bubbles: true }));
   fill.onclick = async () => {

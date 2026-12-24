@@ -22,7 +22,7 @@ const run = async (name, url) => {
   for (const type of ['mousePressed', 'mouseReleased']) await cmd('Input.dispatchMouseEvent', { type, ...p, button: 'left', clickCount: 1 });
   await sleep(500);
   const msg = await ev("document.getElementById('note').textContent");
-  await ev("window.want=out.value;me.value='';me.focus()");
+  await ev("window.want=drag.getAttribute('href');me.value='';me.focus()");
   await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 2, commands: ['paste'] });
   await sleep(300);
   console.log(name, '| secure:', await ev('isSecureContext'), '|', msg, '| pasted text matches:', await ev("me.value.length>1000 && me.value===want"));

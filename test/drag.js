@@ -29,7 +29,7 @@ const run = async (name, url) => {
   await sleep(1000);
   const items = globalThis.dragged?.items || [];
   const uri = items.find(i => i.mimeType === 'text/uri-list');
-  console.log('drag types:', items.map(i => i.mimeType).join(', '), '| title:', uri?.title, '| same code as Copy:', !!uri && decodeURIComponent(uri.data.trim()) === decodeURIComponent(await ev('out.value')));
+  console.log('drag types:', items.map(i => i.mimeType).join(', '), '| title:', uri?.title, '| same code as the page:', !!uri && decodeURIComponent(uri.data.trim()) === decodeURIComponent(await ev("drag.getAttribute('href')")));
   ws.close(); chrome.kill();
 };
 (async () => {
